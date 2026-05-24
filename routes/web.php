@@ -1,9 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
+use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Customer\DashboardController as CustomerDashboard;
 use App\Http\Controllers\Delivery\DashboardController as DeliveryDashboard;
 use App\Http\Controllers\Kitchen\DashboardController as KitchenDashboard;
+use App\Http\Controllers\MenuController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -11,14 +14,20 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+Route::get('/menu', [MenuController::class, 'index'])->name('menu.index');
+Route::get('/menu/{product:slug}', [MenuController::class, 'show'])->name('menu.show');
+
 Route::middleware(['auth', 'verified', 'role:customer'])->group(function () {
     Route::get('/dashboard', [CustomerDashboard::class, 'index'])
         ->name('customer.dashboard');
 });
 
-Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->group(function () {
+Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminDashboard::class, 'index'])
-        ->name('admin.dashboard');
+        ->name('dashboard');
+
+    Route::resource('categories', CategoryController::class)->except(['show']);
+    Route::resource('products', ProductController::class)->except(['show']);
 });
 
 Route::middleware(['auth', 'verified', 'role:kitchen'])->group(function () {
