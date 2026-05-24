@@ -21,8 +21,17 @@ description: "Task list template for feature implementation"
 
 ## Path Conventions
 
-- **Single project**: `src/`, `tests/` at repository root
-- **Web app**: `backend/src/`, `frontend/src/`
+- **Laravel (this project)**: `app/`, `resources/views/`, `database/migrations/`, `tests/`
+  - Controllers: `app/Http/Controllers/{Admin|Customer|Kitchen|Delivery|API}/`
+  - Services: `app/Services/`
+  - Models: `app/Models/`
+  - Policies: `app/Policies/`
+  - Form Requests: `app/Http/Requests/`
+  - Notifications: `app/Notifications/`
+  - Views: `resources/views/{admin|customer|kitchen|delivery}/`
+  - Tests: `tests/Feature/`, `tests/Unit/`
+- **Single project (generic)**: `src/`, `tests/` at repository root
+- **Web app (generic)**: `backend/src/`, `frontend/src/`
 - **Mobile**: `api/src/`, `ios/src/` or `android/src/`
 - Paths shown below assume single project - adjust based on plan.md structure
 

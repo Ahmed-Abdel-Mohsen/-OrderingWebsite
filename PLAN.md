@@ -693,7 +693,70 @@ Tasks
 
 ⸻
 
-PHASE 3 — Cart & Checkout
+PHASE 3 — Data Seeding & Content Population
+
+Goal
+
+Populate the website with realistic demo data so every feature can be tested, demonstrated, and developed against a full dataset — not an empty database.
+
+Prerequisites
+
+* Phase 1 complete (users, roles, auth)
+* Phase 2 complete (categories & products CRUD)
+
+Seeders to Create
+
+* RoleSeeder — customer, admin, kitchen, delivery roles & permissions
+* UserSeeder — demo accounts for each role
+* CategorySeeder — restaurant menu categories
+* ProductSeeder — products linked to categories with prices & availability
+* CouponSeeder — sample discount codes (add after Module 11)
+* AddressSeeder — sample delivery addresses for demo customers (add after Module 4)
+* OrderSeeder — sample orders in various statuses (add after Module 5)
+* ReviewSeeder — sample product reviews (add after Module 10)
+
+Demo Users
+
+| Role            | Email                  | Password   |
+|-----------------|------------------------|------------|
+| Admin           | admin@restaurant.test  | password   |
+| Kitchen Staff   | kitchen@restaurant.test| password   |
+| Delivery Staff  | delivery@restaurant.test| password  |
+| Customer        | customer@restaurant.test| password  |
+
+Sample Categories
+
+* Appetizers
+* Main Courses
+* Burgers & Sandwiches
+* Salads
+* Desserts
+* Beverages
+
+Sample Products (per category)
+
+* 4–8 products each with name, description, price, preparation time, and image
+* Mix of available and unavailable items for testing filters
+
+Tasks
+
+* Create individual seeders for each entity
+* Wire seeders in DatabaseSeeder (respect foreign key order)
+* Use factories where random data helps (customers, orders)
+* Add placeholder or real product/category images in storage
+* Run `php artisan db:seed` and verify data in admin & customer UI
+* Document seeder credentials in README for team/demo use
+* Re-run safely: `php artisan migrate:fresh --seed` for clean resets
+
+Optional Enhancements
+
+* Faker for realistic names, descriptions, and comments
+* Seeder for restaurant settings (name, logo, delivery fee, hours)
+* Bulk import command for products from CSV/JSON
+
+⸻
+
+PHASE 4 — Cart & Checkout
 
 Tasks
 
@@ -704,7 +767,7 @@ Tasks
 
 ⸻
 
-PHASE 4 — Order Management
+PHASE 5 — Order Management
 
 Tasks
 
@@ -715,7 +778,7 @@ Tasks
 
 ⸻
 
-PHASE 5 — Polish & Optimization
+PHASE 6 — Polish & Optimization
 
 Tasks
 
@@ -728,7 +791,7 @@ Tasks
 
 ⸻
 
-PHASE 6 — Advanced Features
+PHASE 7 — Advanced Features
 
 Tasks
 
@@ -780,13 +843,28 @@ php artisan migrate
 
 Seeders Plan
 
-Seed:
+See PHASE 3 — Data Seeding & Content Population for the full workflow.
 
-* Roles
-* Admin user
-* Categories
-* Demo products
-* Demo customers
+Initial seed (after Phase 2):
+
+* Roles & permissions
+* Demo users (admin, kitchen, delivery, customer)
+* Categories (6 menu sections)
+* Products (24–48 items with images)
+
+Extend seeders as modules are built:
+
+* Addresses — after checkout module
+* Orders & order items — after orders module
+* Coupons — after coupons module
+* Reviews — after reviews module
+
+Run commands:
+
+php artisan make:seeder RoleSeeder
+php artisan make:seeder ProductSeeder
+php artisan db:seed
+php artisan migrate:fresh --seed
 
 ⸻
 
