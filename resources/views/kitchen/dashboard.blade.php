@@ -5,7 +5,7 @@
         </h2>
     </x-slot>
 
-    <div class="py-12" x-data="{}" x-init="setInterval(() => window.location.reload(), 30000)">
+    <div class="py-12" id="kitchen-queue">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             @if (session('order.status_updated'))
                 <div class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded">
@@ -70,4 +70,17 @@
             @endif
         </div>
     </div>
+
+    @if (config('broadcasting.default') !== 'null')
+        @push('scripts')
+            <script>
+                document.addEventListener('DOMContentLoaded', () => {
+                    if (! window.Echo) return;
+
+                    window.Echo.private('kitchen')
+                        .listen('.kitchen.queue.updated', () => window.location.reload());
+                });
+            </script>
+        @endpush
+    @endif
 </x-app-layout>

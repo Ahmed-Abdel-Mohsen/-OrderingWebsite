@@ -7,6 +7,12 @@
 
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+            @if (session('payment.cancelled'))
+                <div class="mb-4 bg-yellow-100 border border-yellow-400 text-yellow-800 px-4 py-3 rounded">
+                    {{ session('payment.cancelled') }}
+                </div>
+            @endif
+
             @if (session('coupon.applied'))
                 <div class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded">
                     {{ __('Coupon :code applied.', ['code' => session('coupon.applied')]) }}
@@ -102,8 +108,17 @@
 
                             <div>
                                 <h3 class="font-semibold text-lg mb-2">{{ __('Payment Method') }}</h3>
-                                <p class="text-gray-700">{{ __('Cash on Delivery') }}</p>
-                                <input type="hidden" name="payment_method" value="cash_on_delivery">
+                                <div class="space-y-2">
+                                    <label class="flex items-center gap-2">
+                                        <input type="radio" name="payment_method" value="cash_on_delivery" @checked(old('payment_method', 'cash_on_delivery') === 'cash_on_delivery') class="text-indigo-600 focus:ring-indigo-500">
+                                        <span>{{ __('Cash on Delivery') }}</span>
+                                    </label>
+                                    <label class="flex items-center gap-2">
+                                        <input type="radio" name="payment_method" value="stripe" @checked(old('payment_method') === 'stripe') class="text-indigo-600 focus:ring-indigo-500">
+                                        <span>{{ __('Pay with Card (Stripe)') }}</span>
+                                    </label>
+                                </div>
+                                <x-input-error class="mt-2" :messages="$errors->get('payment_method')" />
                             </div>
 
                             @if ($coupon)

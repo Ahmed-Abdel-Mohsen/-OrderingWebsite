@@ -52,6 +52,7 @@ class OrderController extends Controller
             'coupon',
             'statusHistories.changedBy',
             'deliveryUser',
+            'latestPaymentTransaction',
         ]);
 
         return view('admin.orders.show', [

@@ -19,11 +19,13 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg mb-6">
                 <div class="p-6">
                     <div class="flex flex-wrap gap-4 items-center mb-6">
-                        <x-order-status-badge :status="$order->status" class="text-sm px-3 py-1" />
+                        <x-order-status-badge :status="$order->status" class="text-sm px-3 py-1" id="order-status-badge" />
                         <span class="text-gray-500 text-sm">{{ __('Placed on :date', ['date' => $order->created_at->format('M j, Y g:i A')]) }}</span>
                     </div>
 
-                    <x-order-status-timeline :histories="$order->statusHistories" class="mb-6" />
+                    <div id="order-timeline">
+                        <x-order-status-timeline :histories="$order->statusHistories" class="mb-6" />
+                    </div>
 
                     <h3 class="font-semibold text-lg mb-4">{{ __('Order Items') }}</h3>
                     <table class="min-w-full divide-y divide-gray-200 mb-6">
@@ -115,4 +117,19 @@
             @endif
         </div>
     </div>
+
+    @if (config('broadcasting.default') !== 'null' && ! in_array($order->status->value, ['delivered', 'cancelled'], true))
+        @push('scripts')
+            <script>
+                document.addEventListener('DOMContentLoaded', () => {
+                    if (! window.Echo) return;
+
+                    window.Echo.private('order.{{ $order->id }}')
+                        .listen('.order.status.updated', (e) => {
+                            window.location.reload();
+                        });
+                });
+            </script>
+        @endpush
+    @endif
 </x-app-layout>

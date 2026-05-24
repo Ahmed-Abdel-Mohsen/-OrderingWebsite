@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
 use App\Events\OrderAssigned;
 use App\Events\OrderStatusChanged;
 use App\Exceptions\InvalidOrderTransitionException;
@@ -55,6 +56,10 @@ class OrderService
             $summary = $this->checkoutService->buildSummary($user, $coupon);
             $cartItems = $this->cartService->getItems($user);
 
+            $paymentStatus = $paymentMethod === 'stripe'
+                ? PaymentStatus::Pending
+                : PaymentStatus::NotRequired;
+
             $order = Order::create([
                 'user_id' => $user->id,
                 'address_id' => $addressId,
@@ -65,6 +70,7 @@ class OrderService
                 'discount' => $summary['discount'],
                 'total' => $summary['total'],
                 'payment_method' => $paymentMethod,
+                'payment_status' => $paymentStatus,
                 'notes' => $notes,
             ]);
 

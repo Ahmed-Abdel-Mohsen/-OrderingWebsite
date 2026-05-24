@@ -24,7 +24,7 @@ class PlaceOrderRequest extends FormRequest
                 'integer',
                 Rule::exists('addresses', 'id')->where('user_id', $this->user()->id),
             ],
-            'payment_method' => ['required', 'in:cash_on_delivery'],
+            'payment_method' => ['required', 'in:cash_on_delivery,stripe'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'coupon_code' => ['nullable', 'string', 'max:50'],
         ];

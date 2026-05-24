@@ -3,10 +3,12 @@
 namespace Database\Seeders;
 
 use App\Enums\OrderStatus;
+use App\Enums\PaymentStatus;
 use App\Models\Address;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\OrderStatusHistory;
+use App\Models\PaymentTransaction;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -88,6 +90,7 @@ class OrderSeeder extends Seeder
                 'discount' => 0,
                 'total' => $total,
                 'payment_method' => 'cash_on_delivery',
+                'payment_status' => PaymentStatus::NotRequired,
                 'notes' => 'Demo order — status: '.$status,
             ]);
 
@@ -109,5 +112,42 @@ class OrderSeeder extends Seeder
                 ]);
             }
         }
+
+        $stripeOrder = Order::create([
+            'user_id' => $customer->id,
+            'address_id' => $address->id,
+            'status' => OrderStatus::Pending,
+            'subtotal' => (float) $product->price,
+            'delivery_fee' => (float) config('ordering.delivery_fee', 5.00),
+            'discount' => 0,
+            'total' => (float) $product->price + (float) config('ordering.delivery_fee', 5.00),
+            'payment_method' => 'stripe',
+            'payment_status' => PaymentStatus::Paid,
+            'notes' => 'Demo Stripe-paid order',
+        ]);
+
+        OrderItem::create([
+            'order_id' => $stripeOrder->id,
+            'product_id' => $product->id,
+            'quantity' => 1,
+            'unit_price' => $product->price,
+        ]);
+
+        OrderStatusHistory::create([
+            'order_id' => $stripeOrder->id,
+            'from_status' => null,
+            'to_status' => OrderStatus::Pending->value,
+            'changed_by' => $customer->id,
+        ]);
+
+        PaymentTransaction::create([
+            'order_id' => $stripeOrder->id,
+            'provider' => 'stripe',
+            'provider_reference' => 'cs_test_demo_'.uniqid(),
+            'amount' => $stripeOrder->total,
+            'currency' => config('payments.currency', 'usd'),
+            'status' => 'succeeded',
+            'completed_at' => now(),
+        ]);
     }
 }

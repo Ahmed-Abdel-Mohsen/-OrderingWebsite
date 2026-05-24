@@ -76,6 +76,12 @@
                     </div>
 
                     <p class="text-gray-700 mb-2">{{ __('Payment: :method', ['method' => ucfirst(str_replace('_', ' ', $order->payment_method))]) }}</p>
+                    @if ($order->payment_method === 'stripe')
+                        <p class="text-gray-700 mb-2">{{ __('Payment Status: :status', ['status' => ucfirst(str_replace('_', ' ', $order->payment_status->value))]) }}</p>
+                        @if ($order->latestPaymentTransaction)
+                            <p class="text-gray-600 text-sm mb-2">{{ __('Transaction Ref: :ref', ['ref' => $order->latestPaymentTransaction->provider_reference]) }}</p>
+                        @endif
+                    @endif
                     @if ($order->notes)
                         <p class="text-gray-600 mb-4"><strong>{{ __('Notes') }}:</strong> {{ $order->notes }}</p>
                     @endif
