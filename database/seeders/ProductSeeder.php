@@ -51,7 +51,7 @@ class ProductSeeder extends Seeder
                 'images/products'
             );
 
-            Product::updateOrCreate(
+            Product::firstOrCreate(
                 ['slug' => Str::slug($item['name'])],
                 [
                     'category_id' => $categories[$item['category']]->id,

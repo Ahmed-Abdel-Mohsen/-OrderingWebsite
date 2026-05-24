@@ -61,7 +61,7 @@
                             x-show="isVisible('{{ $category->slug }}', {{ json_encode($product->name) }}, {{ json_encode($product->description ?? '') }})"
                             class="bg-white overflow-hidden shadow-sm sm:rounded-lg hover:shadow-md transition-shadow"
                         >
-                            <x-placeholder-image :image-path="$product->image_path" :alt="$product->name" type="product" class="w-full h-40 object-cover" />
+                            <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="w-full h-40 object-cover">
                             <div class="p-4">
                                 <h3 class="font-semibold text-gray-900">{{ $product->name }}</h3>
                                 <p class="text-sm text-gray-500 mt-1 line-clamp-2">{{ $product->description }}</p>

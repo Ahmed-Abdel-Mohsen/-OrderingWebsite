@@ -29,7 +29,7 @@ class CategorySeeder extends Seeder
                 'images/categories'
             );
 
-            Category::updateOrCreate(
+            Category::firstOrCreate(
                 ['slug' => Str::slug($name)],
                 [
                     'name' => $name,

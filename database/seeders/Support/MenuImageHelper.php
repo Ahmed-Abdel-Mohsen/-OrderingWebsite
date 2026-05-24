@@ -3,15 +3,14 @@
 namespace Database\Seeders\Support;
 
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class MenuImageHelper
 {
     /**
-     * Copy a bundled seed asset into public storage and return the relative path.
+     * Copy a bundled seed asset into public/images and return the relative path.
      */
-    public static function publish(string $assetRelativePath, string $storageFolder): ?string
+    public static function publish(string $assetRelativePath, string $publicFolder): ?string
     {
         $source = database_path('seeders/assets/'.$assetRelativePath);
 
@@ -20,12 +19,13 @@ class MenuImageHelper
         }
 
         $filename = basename($assetRelativePath);
-        $destination = $storageFolder.'/'.$filename;
+        $destinationDir = public_path($publicFolder);
+        $destinationFile = $destinationDir.'/'.$filename;
 
-        Storage::disk('public')->makeDirectory($storageFolder);
-        Storage::disk('public')->put($destination, File::get($source));
+        File::ensureDirectoryExists($destinationDir);
+        File::copy($source, $destinationFile);
 
-        return $destination;
+        return $publicFolder.'/'.$filename;
     }
 
     public static function categoryAsset(string $name): string

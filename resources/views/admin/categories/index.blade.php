@@ -42,7 +42,7 @@
                                     <td class="px-4 py-3">{{ $category->name }}</td>
                                     <td class="px-4 py-3">
                                         <div class="h-10 w-14 shrink-0 overflow-hidden rounded">
-                                            <x-placeholder-image :image-path="$category->image_path" :alt="$category->name" type="category" class="h-full w-full" />
+                                            <img src="{{ $category->image_url }}" alt="{{ $category->name }}" class="h-full w-full object-cover">
                                         </div>
                                     </td>
                                     <td class="px-4 py-3">{{ $category->products_count }}</td>

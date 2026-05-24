@@ -41,7 +41,7 @@
                             @forelse ($products as $product)
                                 <tr>
                                     <td class="px-4 py-3">
-                                        <x-placeholder-image :image-path="$product->image_path" :alt="$product->name" type="product" class="h-12 w-16 object-cover rounded" />
+                                        <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="h-12 w-16 object-cover rounded">
                                     </td>
                                     <td class="px-4 py-3">{{ $product->name }}</td>
                                     <td class="px-4 py-3">{{ $product->category->name }}</td>
