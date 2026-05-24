@@ -87,6 +87,32 @@
                     </div>
                 </div>
             </div>
+
+            @if ($order->status->value === 'delivered')
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                    <div class="p-6">
+                        <h3 class="font-semibold text-lg mb-4">{{ __('Leave a Review') }}</h3>
+
+                        @if (session('review.submitted'))
+                            <div class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded">{{ session('review.submitted') }}</div>
+                        @endif
+                        @if (session('review.ineligible'))
+                            <div class="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">{{ session('review.ineligible') }}</div>
+                        @endif
+
+                        @foreach ($order->orderItems as $item)
+                            <form action="{{ route('customer.reviews.store') }}" method="POST" class="mb-6 pb-6 border-b last:border-0 space-y-3">
+                                @csrf
+                                <input type="hidden" name="product_id" value="{{ $item->product_id }}">
+                                <p class="font-medium">{{ $item->product->name }}</p>
+                                <x-star-rating :interactive="true" name="rating" />
+                                <textarea name="comment" rows="3" class="w-full rounded-md border-gray-300 shadow-sm" placeholder="{{ __('Optional comment...') }}"></textarea>
+                                <x-primary-button>{{ __('Submit Review') }}</x-primary-button>
+                            </form>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
         </div>
     </div>
 </x-app-layout>

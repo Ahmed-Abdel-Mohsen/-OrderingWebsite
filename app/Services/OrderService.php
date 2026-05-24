@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Enums\OrderStatus;
+use App\Events\OrderAssigned;
+use App\Events\OrderStatusChanged;
 use App\Exceptions\InvalidOrderTransitionException;
 use App\Models\Coupon;
 use App\Models\Order;
@@ -98,7 +100,7 @@ class OrderService
         User $actor,
         ?string $note = null
     ): Order {
-        return DB::transaction(function () use ($order, $to, $actor, $note) {
+        $result = DB::transaction(function () use ($order, $to, $actor, $note) {
             $order->refresh();
             $from = $order->status;
 
@@ -133,8 +135,15 @@ class OrderService
                 'note' => $note,
             ]);
 
-            return $order->fresh(['user', 'address', 'orderItems.product', 'coupon', 'statusHistories.changedBy', 'deliveryUser']);
+            return [
+                'order' => $order->fresh(['user', 'address', 'orderItems.product', 'coupon', 'statusHistories.changedBy', 'deliveryUser']),
+                'from' => $from,
+            ];
         });
+
+        event(new OrderStatusChanged($result['order'], $result['from'], $to, $actor));
+
+        return $result['order'];
     }
 
     public function confirm(Order $order, User $admin): Order
@@ -163,7 +172,11 @@ class OrderService
 
         $order->update(['delivery_user_id' => $deliveryStaff->id]);
 
-        return $order->fresh(['user', 'address', 'orderItems.product', 'coupon', 'statusHistories.changedBy', 'deliveryUser']);
+        $order = $order->fresh(['user', 'address', 'orderItems.product', 'coupon', 'statusHistories.changedBy', 'deliveryUser']);
+
+        event(new OrderAssigned($order, $deliveryStaff));
+
+        return $order;
     }
 
     public function markPreparing(Order $order, User $kitchenStaff): Order

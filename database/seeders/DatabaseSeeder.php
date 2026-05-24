@@ -17,13 +17,9 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             ProductSeeder::class,
             AddressSeeder::class,
+            CouponSeeder::class,
             OrderSeeder::class,
-
-            // Stub — add after Module 7 (Coupons)
-            // CouponSeeder::class,
-
-            // Stub — add after Module 8 (Reviews)
-            // ReviewSeeder::class,
+            ReviewSeeder::class,
         ]);
     }
 }

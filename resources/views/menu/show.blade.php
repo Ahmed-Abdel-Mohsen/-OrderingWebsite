@@ -34,7 +34,14 @@
                         <p class="text-sm text-gray-500 mb-2">
                             <a href="{{ route('menu.index') }}" class="text-indigo-600 hover:text-indigo-900">{{ $product->category->name }}</a>
                         </p>
-                        <h1 class="text-2xl font-bold text-gray-900 mb-4">{{ $product->name }}</h1>
+                        <h1 class="text-2xl font-bold text-gray-900 mb-2">{{ $product->name }}</h1>
+
+                        @if ($averageRating > 0)
+                            <div class="flex items-center gap-2 mb-4">
+                                <x-star-rating :rating="$averageRating" />
+                                <span class="text-sm text-gray-500">({{ number_format($averageRating, 1) }})</span>
+                            </div>
+                        @endif
 
                         @if ($product->description)
                             <p class="text-gray-600 mb-4">{{ $product->description }}</p>
@@ -63,6 +70,27 @@
                             <a href="{{ route('menu.index') }}" class="text-sm text-indigo-600 hover:text-indigo-900">&larr; {{ __('Back to Menu') }}</a>
                         </div>
                     </div>
+                </div>
+            </div>
+
+            <div class="mt-8 bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="p-6">
+                    <h2 class="text-lg font-semibold mb-4">{{ __('Customer Reviews') }}</h2>
+                    @forelse ($reviews as $review)
+                        <div class="border-b last:border-0 py-4">
+                            <div class="flex items-center gap-2 mb-2">
+                                <x-star-rating :rating="$review->rating" />
+                                <span class="text-sm font-medium text-gray-700">{{ $review->user->name }}</span>
+                                <span class="text-xs text-gray-400">{{ $review->created_at->format('M j, Y') }}</span>
+                            </div>
+                            @if ($review->comment)
+                                <p class="text-gray-600 text-sm">{{ $review->comment }}</p>
+                            @endif
+                        </div>
+                    @empty
+                        <p class="text-gray-500">{{ __('No reviews yet.') }}</p>
+                    @endforelse
+                    <div class="mt-4">{{ $reviews->links() }}</div>
                 </div>
             </div>
         </div>

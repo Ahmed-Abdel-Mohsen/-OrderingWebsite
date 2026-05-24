@@ -36,10 +36,13 @@
 
                         @role('admin')
                             <x-nav-link :href="route('admin.dashboard')">{{ __('Dashboard') }}</x-nav-link>
+                            <x-nav-link :href="route('admin.reports.revenue')" :active="request()->routeIs('admin.reports.*')">{{ __('Reports') }}</x-nav-link>
                             <x-nav-link :href="route('admin.categories.index')" :active="request()->routeIs('admin.categories.*')">{{ __('Categories') }}</x-nav-link>
                             <x-nav-link :href="route('admin.products.index')" :active="request()->routeIs('admin.products.*')">{{ __('Products') }}</x-nav-link>
                             <x-nav-link :href="route('admin.orders.index')" :active="request()->routeIs('admin.orders.*')">{{ __('Orders') }}</x-nav-link>
-                            <x-nav-link href="#">{{ __('Users') }}</x-nav-link>
+                            <x-nav-link :href="route('admin.coupons.index')" :active="request()->routeIs('admin.coupons.*')">{{ __('Coupons') }}</x-nav-link>
+                            <x-nav-link :href="route('admin.users.index')" :active="request()->routeIs('admin.users.*')">{{ __('Users') }}</x-nav-link>
+                            <x-nav-link :href="route('admin.reviews.index')" :active="request()->routeIs('admin.reviews.*')">{{ __('Reviews') }}</x-nav-link>
                             <x-nav-link href="#">{{ __('Settings') }}</x-nav-link>
                         @endrole
 
@@ -58,6 +61,7 @@
             <div class="hidden sm:flex sm:items-center sm:ms-6 sm:gap-4">
                 <x-cart-badge />
                 @auth
+                    <x-notification-bell />
                     <x-dropdown align="right" width="48">
                         <x-slot name="trigger">
                             <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
@@ -122,10 +126,13 @@
 
                 @role('admin')
                     <x-responsive-nav-link :href="route('admin.dashboard')">{{ __('Dashboard') }}</x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('admin.reports.revenue')">{{ __('Reports') }}</x-responsive-nav-link>
                     <x-responsive-nav-link :href="route('admin.categories.index')">{{ __('Categories') }}</x-responsive-nav-link>
                     <x-responsive-nav-link :href="route('admin.products.index')">{{ __('Products') }}</x-responsive-nav-link>
                     <x-responsive-nav-link :href="route('admin.orders.index')">{{ __('Orders') }}</x-responsive-nav-link>
-                    <x-responsive-nav-link href="#">{{ __('Users') }}</x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('admin.coupons.index')">{{ __('Coupons') }}</x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('admin.users.index')">{{ __('Users') }}</x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('admin.reviews.index')">{{ __('Reviews') }}</x-responsive-nav-link>
                     <x-responsive-nav-link href="#">{{ __('Settings') }}</x-responsive-nav-link>
                 @endrole
 

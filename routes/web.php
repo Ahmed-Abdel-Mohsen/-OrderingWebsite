@@ -1,19 +1,25 @@
 <?php
 
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Customer\AddressController;
 use App\Http\Controllers\Customer\CartController;
 use App\Http\Controllers\Customer\CheckoutController;
 use App\Http\Controllers\Customer\DashboardController as CustomerDashboard;
 use App\Http\Controllers\Customer\OrderController;
+use App\Http\Controllers\Customer\ReviewController as CustomerReviewController;
 use App\Http\Controllers\Delivery\DashboardController as DeliveryDashboard;
 use App\Http\Controllers\Delivery\OrderController as DeliveryOrderController;
 use App\Http\Controllers\Kitchen\DashboardController as KitchenDashboard;
 use App\Http\Controllers\Kitchen\OrderController as KitchenOrderController;
 use App\Http\Controllers\MenuController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -53,6 +59,9 @@ Route::middleware(['auth', 'verified', 'role:customer'])
 
         Route::resource('orders', OrderController::class)
             ->only(['index', 'show']);
+
+        Route::post('reviews', [CustomerReviewController::class, 'store'])
+            ->name('reviews.store');
     });
 
 Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -67,6 +76,23 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
     Route::post('orders/{order}/confirm', [AdminOrderController::class, 'confirm'])->name('orders.confirm');
     Route::post('orders/{order}/cancel', [AdminOrderController::class, 'cancel'])->name('orders.cancel');
     Route::post('orders/{order}/assign-delivery', [AdminOrderController::class, 'assignDelivery'])->name('orders.assignDelivery');
+
+    Route::prefix('reports')->name('reports.')->group(function () {
+        Route::get('revenue', [ReportController::class, 'revenue'])->name('revenue');
+        Route::get('orders', [ReportController::class, 'orders'])->name('orders');
+        Route::get('customers', [ReportController::class, 'customers'])->name('customers');
+        Route::get('products', [ReportController::class, 'products'])->name('products');
+    });
+
+    Route::resource('coupons', CouponController::class)->except(['show']);
+
+    Route::get('users', [AdminUserController::class, 'index'])->name('users.index');
+    Route::get('users/{user}', [AdminUserController::class, 'show'])->name('users.show');
+    Route::patch('users/{user}/role', [AdminUserController::class, 'updateRole'])->name('users.updateRole');
+
+    Route::get('reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
+    Route::patch('reviews/{review}/hide', [AdminReviewController::class, 'hide'])->name('reviews.hide');
+    Route::patch('reviews/{review}/unhide', [AdminReviewController::class, 'unhide'])->name('reviews.unhide');
 });
 
 Route::middleware(['auth', 'verified', 'role:kitchen'])->group(function () {
@@ -91,6 +117,12 @@ Route::middleware(['auth', 'verified', 'role:delivery'])->group(function () {
         ->name('delivery.orders.outForDelivery');
     Route::post('/delivery/orders/{order}/delivered', [DeliveryOrderController::class, 'markDelivered'])
         ->name('delivery.orders.delivered');
+});
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::patch('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.readAll');
 });
 
 Route::middleware('auth')->group(function () {

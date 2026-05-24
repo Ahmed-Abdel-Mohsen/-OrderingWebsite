@@ -2,16 +2,26 @@
 
 namespace App\Providers;
 
+use App\Events\OrderAssigned;
+use App\Events\OrderStatusChanged;
+use App\Listeners\SendOrderAssignedNotification;
+use App\Listeners\SendOrderStatusNotifications;
 use App\Models\Address;
 use App\Models\CartItem;
 use App\Models\Category;
+use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\Review;
+use App\Observers\CategoryObserver;
+use App\Observers\ProductObserver;
 use App\Policies\AddressPolicy;
 use App\Policies\CartItemPolicy;
 use App\Policies\CategoryPolicy;
+use App\Policies\CouponPolicy;
 use App\Policies\OrderPolicy;
 use App\Policies\ProductPolicy;
+use App\Policies\ReviewPolicy;
 use App\Listeners\MergeGuestCart;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -43,6 +53,11 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(CartItem::class, CartItemPolicy::class);
         Gate::policy(Address::class, AddressPolicy::class);
         Gate::policy(Order::class, OrderPolicy::class);
+        Gate::policy(Coupon::class, CouponPolicy::class);
+        Gate::policy(Review::class, ReviewPolicy::class);
+
+        Product::observe(ProductObserver::class);
+        Category::observe(CategoryObserver::class);
 
         Route::bind('cartItem', function (string $value) {
             return CartItem::query()
@@ -51,6 +66,8 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Event::listen(Login::class, MergeGuestCart::class);
+        Event::listen(OrderStatusChanged::class, SendOrderStatusNotifications::class);
+        Event::listen(OrderAssigned::class, SendOrderAssignedNotification::class);
 
         RateLimiter::for('login', function (Request $request) {
             $key = Str::transliterate(Str::lower($request->input('email')).'|'.$request->ip());

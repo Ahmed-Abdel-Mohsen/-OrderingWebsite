@@ -4,14 +4,17 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\ReviewService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class MenuController extends Controller
 {
+    public function __construct(private ReviewService $reviewService) {}
+
     public function index(): View
     {
-        $categories = Cache::remember('menu.index', 60, fn () => Category::active()
+        $categories = Cache::remember('menu.index', 300, fn () => Category::active()
             ->with(['products' => fn ($query) => $query->available()->orderBy('name')])
             ->orderBy('name')
             ->get());
@@ -23,6 +26,12 @@ class MenuController extends Controller
     {
         $product->load('category');
 
-        return view('menu.show', compact('product'));
+        $averageRating = $this->reviewService->getAverageRating($product->id);
+        $reviews = $product->visibleReviews()
+            ->with('user')
+            ->orderByDesc('created_at')
+            ->paginate(10);
+
+        return view('menu.show', compact('product', 'averageRating', 'reviews'));
     }
 }
