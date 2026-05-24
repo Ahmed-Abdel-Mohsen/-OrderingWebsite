@@ -28,8 +28,9 @@
                     @auth
                         @role('customer')
                             <x-nav-link :href="route('menu.index')" :active="request()->routeIs('menu.*')">{{ __('Our Menu') }}</x-nav-link>
-                            <x-nav-link href="#">{{ __('Cart') }}</x-nav-link>
-                            <x-nav-link href="#">{{ __('Orders') }}</x-nav-link>
+                            <x-nav-link :href="route('customer.cart.index')" :active="request()->routeIs('customer.cart.*')">{{ __('Cart') }}</x-nav-link>
+                            <x-nav-link :href="route('customer.addresses.index')" :active="request()->routeIs('customer.addresses.*')">{{ __('Addresses') }}</x-nav-link>
+                            <x-nav-link :href="route('customer.orders.index')" :active="request()->routeIs('customer.orders.*')">{{ __('Orders') }}</x-nav-link>
                             <x-nav-link :href="route('profile.edit')">{{ __('Profile') }}</x-nav-link>
                         @endrole
 
@@ -53,7 +54,8 @@
                 </div>
             </div>
 
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
+            <div class="hidden sm:flex sm:items-center sm:ms-6 sm:gap-4">
+                <x-cart-badge />
                 @auth
                     <x-dropdown align="right" width="48">
                         <x-slot name="trigger">
@@ -111,8 +113,9 @@
             @auth
                 @role('customer')
                     <x-responsive-nav-link :href="route('menu.index')">{{ __('Our Menu') }}</x-responsive-nav-link>
-                    <x-responsive-nav-link href="#">{{ __('Cart') }}</x-responsive-nav-link>
-                    <x-responsive-nav-link href="#">{{ __('Orders') }}</x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('customer.cart.index')">{{ __('Cart') }}</x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('customer.addresses.index')">{{ __('Addresses') }}</x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('customer.orders.index')">{{ __('Orders') }}</x-responsive-nav-link>
                     <x-responsive-nav-link :href="route('profile.edit')">{{ __('Profile') }}</x-responsive-nav-link>
                 @endrole
 

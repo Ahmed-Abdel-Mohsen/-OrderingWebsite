@@ -11,6 +11,6 @@ class AddressSeeder extends Seeder
      */
     public function run(): void
     {
-        // TODO: add after Module 4 (Customer / Addresses)
+        // TODO: seed demo addresses after Module 4 (Phase 4) address migrations are present
     }
 }

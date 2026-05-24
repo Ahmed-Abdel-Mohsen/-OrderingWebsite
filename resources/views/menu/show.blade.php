@@ -7,6 +7,18 @@
 
     <div class="py-12">
         <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
+            @if (session('cart.added'))
+                <div class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded">
+                    {{ __(':product added to cart.', ['product' => session('cart.added')]) }}
+                </div>
+            @endif
+
+            @if (session('checkout.empty_cart'))
+                <div class="mb-4 bg-yellow-100 border border-yellow-400 text-yellow-800 px-4 py-3 rounded">
+                    {{ __('Your cart is empty.') }}
+                </div>
+            @endif
+
             @if (! $product->is_available)
                 <div class="mb-6 bg-yellow-100 border border-yellow-400 text-yellow-800 px-4 py-3 rounded">
                     {{ __('Currently unavailable') }}
@@ -37,9 +49,14 @@
                         @endif
 
                         @if ($product->is_available)
-                            <button type="button" disabled class="inline-flex items-center px-4 py-2 bg-gray-300 border border-transparent rounded-md font-semibold text-xs text-gray-500 uppercase tracking-widest cursor-not-allowed">
-                                {{ __('Add to Cart') }}
-                            </button>
+                            <form action="{{ route('customer.cart.store') }}" method="POST" class="flex items-center gap-3">
+                                @csrf
+                                <input type="hidden" name="product_id" value="{{ $product->id }}">
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700">
+                                    {{ __('Add to Cart') }}
+                                </button>
+                            </form>
                         @endif
 
                         <div class="mt-6">
