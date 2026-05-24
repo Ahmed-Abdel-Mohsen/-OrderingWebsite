@@ -1,20 +1,22 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: [TEMPLATE] → 1.0.0
-New sections added:
-  - Core Principles (all 6 principles filled)
-  - Technology Stack & Constraints
-  - Development Workflow & Quality Gates
-  - Governance
+Version change: 1.0.0 → 1.1.0
+Bump type: MINOR — removal of a mandatory workflow constraint (testing mandate) from
+  Development Workflow & Quality Gates section.
 
-Modified principles: N/A (initial ratification from template)
-Removed sections: N/A
+Modified sections:
+  - Development Workflow & Quality Gates: removed mandatory PHPUnit/unit-test requirement.
+  - Core Principle II rationale: removed "testable in isolation" phrasing to reflect
+    that testing is no longer a project requirement.
+
+Added sections: none
+Removed sections: none (Testing paragraph removed from Development Workflow)
 
 Templates reviewed and aligned:
-  - .specify/templates/plan-template.md ✅ (Constitution Check section aligned)
-  - .specify/templates/spec-template.md ✅ (no changes required)
-  - .specify/templates/tasks-template.md ✅ (path conventions aligned to Laravel structure)
+  - .specify/templates/plan-template.md ✅ (Testing field is informational placeholder; no mandate)
+  - .specify/templates/spec-template.md ✅ (User Scenarios section is about acceptance scenarios, not unit tests)
+  - .specify/templates/tasks-template.md ✅ (already states "Tests are OPTIONAL"; no change required)
 
 Follow-up TODOs:
   - TODO(RATIFICATION_DATE): Confirm with project owner if a prior informal start date exists.
@@ -55,8 +57,9 @@ to services, and returning responses.
 - Repositories (`app/Repositories/`) are OPTIONAL but MUST be used consistently if adopted;
   mixing direct Eloquent calls with repository calls in the same domain is forbidden.
 
-**Rationale**: Separating concerns makes the system testable in isolation, prevents fat
-controllers, and enforces a predictable place to find business logic across 12 modules.
+**Rationale**: Separating concerns prevents fat controllers, enforces a single canonical
+location for business logic, and makes each domain independently maintainable and
+comprehensible across 12 modules.
 
 ### III. Role-Based Authorization Everywhere
 
@@ -209,9 +212,8 @@ demo customers so the application is immediately demonstrable after `php artisan
 - Events: `{PastTense}{Entity}.php` (e.g., `OrderPlaced.php`)
 - Notifications: `{Action}{Entity}Notification.php` (e.g., `OrderConfirmedNotification.php`)
 
-**Testing**: PHPUnit feature tests MUST be written for all API endpoints and critical service
-methods (OrderService, CouponService, CartService). Unit tests MUST cover discount/pricing
-calculation logic. Tests MUST pass before any feature is considered complete.
+**Testing**: No automated tests are required for this project. Manual verification via
+browser/Postman and the quickstart.md walkthrough is the accepted quality gate.
 
 ## Governance
 
@@ -233,4 +235,4 @@ that conflicts with a principle defined here MUST yield to the constitution.
 **Compliance Review**: Every feature branch MUST include a self-review of the Constitution
 Check section in `plan.md` before the branch is considered ready for merge.
 
-**Version**: 1.0.0 | **Ratified**: 2026-05-25 | **Last Amended**: 2026-05-25
+**Version**: 1.1.0 | **Ratified**: 2026-05-25 | **Last Amended**: 2026-05-25
