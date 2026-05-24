@@ -23,7 +23,7 @@ class OrderController extends Controller
     {
         $this->authorize('view', $order);
 
-        $order->load(['address', 'orderItems.product', 'coupon']);
+        $order->load(['address', 'orderItems.product', 'coupon', 'statusHistories.changedBy']);
 
         return view('customer.orders.show', compact('order'));
     }

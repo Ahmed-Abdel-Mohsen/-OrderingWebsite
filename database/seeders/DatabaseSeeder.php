@@ -16,12 +16,8 @@ class DatabaseSeeder extends Seeder
             DemoUserSeeder::class,
             CategorySeeder::class,
             ProductSeeder::class,
-
-            // Stub — add after Module 4 (Customer / Addresses)
-            // AddressSeeder::class,
-
-            // Stub — add after Module 5 (Orders)
-            // OrderSeeder::class,
+            AddressSeeder::class,
+            OrderSeeder::class,
 
             // Stub — add after Module 7 (Coupons)
             // CouponSeeder::class,

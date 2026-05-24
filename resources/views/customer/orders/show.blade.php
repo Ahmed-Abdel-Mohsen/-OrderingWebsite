@@ -19,11 +19,11 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg mb-6">
                 <div class="p-6">
                     <div class="flex flex-wrap gap-4 items-center mb-6">
-                        <span class="inline-flex px-3 py-1 text-sm font-semibold rounded-full bg-yellow-100 text-yellow-800">
-                            {{ ucfirst(str_replace('_', ' ', $order->status->value)) }}
-                        </span>
+                        <x-order-status-badge :status="$order->status" class="text-sm px-3 py-1" />
                         <span class="text-gray-500 text-sm">{{ __('Placed on :date', ['date' => $order->created_at->format('M j, Y g:i A')]) }}</span>
                     </div>
+
+                    <x-order-status-timeline :histories="$order->statusHistories" class="mb-6" />
 
                     <h3 class="font-semibold text-lg mb-4">{{ __('Order Items') }}</h3>
                     <table class="min-w-full divide-y divide-gray-200 mb-6">

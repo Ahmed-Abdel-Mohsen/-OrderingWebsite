@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\OrderStatus;
+use App\Exceptions\InvalidOrderTransitionException;
 use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\User;
@@ -10,6 +11,31 @@ use Illuminate\Support\Facades\DB;
 
 class OrderService
 {
+    /**
+     * @var array<string, array<string, list<string>>>
+     */
+    private array $allowedTransitions = [
+        'pending' => [
+            'confirmed' => ['admin'],
+            'cancelled' => ['admin'],
+        ],
+        'confirmed' => [
+            'preparing' => ['kitchen'],
+            'cancelled' => ['admin'],
+        ],
+        'preparing' => [
+            'ready_for_delivery' => ['kitchen'],
+            'cancelled' => ['admin'],
+        ],
+        'ready_for_delivery' => [
+            'out_for_delivery' => ['delivery'],
+            'cancelled' => ['admin'],
+        ],
+        'out_for_delivery' => [
+            'delivered' => ['delivery'],
+        ],
+    ];
+
     public function __construct(
         private CartService $cartService,
         private CheckoutService $checkoutService,
@@ -48,6 +74,12 @@ class OrderService
                 ]);
             }
 
+            $order->statusHistories()->create([
+                'from_status' => null,
+                'to_status' => OrderStatus::Pending->value,
+                'changed_by' => $user->id,
+            ]);
+
             if ($coupon) {
                 DB::table('coupons')
                     ->where('id', $coupon->id)
@@ -58,5 +90,113 @@ class OrderService
 
             return $order->load(['address', 'orderItems.product', 'coupon']);
         });
+    }
+
+    public function transitionTo(
+        Order $order,
+        OrderStatus $to,
+        User $actor,
+        ?string $note = null
+    ): Order {
+        return DB::transaction(function () use ($order, $to, $actor, $note) {
+            $order->refresh();
+            $from = $order->status;
+
+            if (in_array($from, [OrderStatus::Delivered, OrderStatus::Cancelled], true)) {
+                throw new InvalidOrderTransitionException($order, $to->value, 'order is in a terminal state');
+            }
+
+            $allowedRoles = $this->allowedTransitions[$from->value][$to->value] ?? null;
+
+            if ($allowedRoles === null) {
+                throw new InvalidOrderTransitionException($order, $to->value, 'transition is not allowed');
+            }
+
+            if (! $this->actorHasAllowedRole($actor, $allowedRoles)) {
+                throw new InvalidOrderTransitionException($order, $to->value, 'unauthorised role for this transition');
+            }
+
+            if ($to === OrderStatus::Cancelled && ($note === null || strlen(trim($note)) < 3)) {
+                throw new InvalidOrderTransitionException($order, $to->value, 'cancellation reason is required');
+            }
+
+            if (in_array('delivery', $allowedRoles, true) && $order->delivery_user_id !== $actor->id) {
+                throw new InvalidOrderTransitionException($order, $to->value, 'order is not assigned to you');
+            }
+
+            $order->update(['status' => $to]);
+
+            $order->statusHistories()->create([
+                'from_status' => $from->value,
+                'to_status' => $to->value,
+                'changed_by' => $actor->id,
+                'note' => $note,
+            ]);
+
+            return $order->fresh(['user', 'address', 'orderItems.product', 'coupon', 'statusHistories.changedBy', 'deliveryUser']);
+        });
+    }
+
+    public function confirm(Order $order, User $admin): Order
+    {
+        return $this->transitionTo($order, OrderStatus::Confirmed, $admin);
+    }
+
+    public function cancel(Order $order, User $admin, string $reason): Order
+    {
+        return $this->transitionTo($order, OrderStatus::Cancelled, $admin, $reason);
+    }
+
+    public function assignDelivery(Order $order, User $admin, User $deliveryStaff): Order
+    {
+        if (! $admin->hasRole('admin')) {
+            throw new InvalidOrderTransitionException($order, $order->status->value, 'only admins can assign delivery staff');
+        }
+
+        if (! $deliveryStaff->hasRole('delivery')) {
+            throw new InvalidOrderTransitionException($order, $order->status->value, 'selected user is not delivery staff');
+        }
+
+        if ($order->status !== OrderStatus::ReadyForDelivery) {
+            throw new InvalidOrderTransitionException($order, $order->status->value, 'order must be ready for delivery');
+        }
+
+        $order->update(['delivery_user_id' => $deliveryStaff->id]);
+
+        return $order->fresh(['user', 'address', 'orderItems.product', 'coupon', 'statusHistories.changedBy', 'deliveryUser']);
+    }
+
+    public function markPreparing(Order $order, User $kitchenStaff): Order
+    {
+        return $this->transitionTo($order, OrderStatus::Preparing, $kitchenStaff);
+    }
+
+    public function markReadyForDelivery(Order $order, User $kitchenStaff): Order
+    {
+        return $this->transitionTo($order, OrderStatus::ReadyForDelivery, $kitchenStaff);
+    }
+
+    public function markOutForDelivery(Order $order, User $deliveryStaff): Order
+    {
+        return $this->transitionTo($order, OrderStatus::OutForDelivery, $deliveryStaff);
+    }
+
+    public function markDelivered(Order $order, User $deliveryStaff): Order
+    {
+        return $this->transitionTo($order, OrderStatus::Delivered, $deliveryStaff);
+    }
+
+    /**
+     * @param  list<string>  $allowedRoles
+     */
+    private function actorHasAllowedRole(User $actor, array $allowedRoles): bool
+    {
+        foreach ($allowedRoles as $role) {
+            if ($actor->hasRole($role)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

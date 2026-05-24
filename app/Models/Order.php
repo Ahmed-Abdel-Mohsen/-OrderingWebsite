@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\OrderStatus;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -16,6 +17,7 @@ class Order extends Model
         'user_id',
         'address_id',
         'coupon_id',
+        'delivery_user_id',
         'status',
         'subtotal',
         'delivery_fee',
@@ -54,8 +56,85 @@ class Order extends Model
         return $this->belongsTo(Coupon::class);
     }
 
+    public function deliveryUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'delivery_user_id');
+    }
+
     public function orderItems(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function statusHistories(): HasMany
+    {
+        return $this->hasMany(OrderStatusHistory::class)->orderBy('created_at');
+    }
+
+    /**
+     * @param  Builder<Order>  $query
+     */
+    public function scopeStatus(Builder $query, ?string $status): void
+    {
+        if ($status !== null && $status !== '') {
+            $query->where('status', $status);
+        }
+    }
+
+    /**
+     * @param  Builder<Order>  $query
+     */
+    public function scopeDateRange(Builder $query, ?string $from, ?string $to): void
+    {
+        if ($from) {
+            $query->whereDate('created_at', '>=', $from);
+        }
+
+        if ($to) {
+            $query->whereDate('created_at', '<=', $to);
+        }
+    }
+
+    /**
+     * @param  Builder<Order>  $query
+     */
+    public function scopeKitchenQueue(Builder $query): void
+    {
+        $query->whereIn('status', [
+            OrderStatus::Confirmed->value,
+            OrderStatus::Preparing->value,
+        ])->orderBy('created_at');
+    }
+
+    /**
+     * @param  Builder<Order>  $query
+     */
+    public function scopeDeliveryActive(Builder $query, int $userId): void
+    {
+        $query->where('delivery_user_id', $userId)
+            ->whereIn('status', [
+                OrderStatus::ReadyForDelivery->value,
+                OrderStatus::OutForDelivery->value,
+            ])
+            ->orderBy('created_at');
+    }
+
+    /**
+     * @param  Builder<Order>  $query
+     */
+    public function scopeDeliveredBy(Builder $query, int $userId): void
+    {
+        $query->where('delivery_user_id', $userId)
+            ->where('status', OrderStatus::Delivered->value)
+            ->latest();
+    }
+
+    public function isCancellable(): bool
+    {
+        return ! in_array($this->status, [
+            OrderStatus::OutForDelivery,
+            OrderStatus::Delivered,
+            OrderStatus::Cancelled,
+        ], true);
     }
 }

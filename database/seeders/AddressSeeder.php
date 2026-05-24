@@ -2,15 +2,30 @@
 
 namespace Database\Seeders;
 
+use App\Models\Address;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class AddressSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        // TODO: seed demo addresses after Module 4 (Phase 4) address migrations are present
+        $customer = User::where('email', 'customer@demo.com')->first();
+
+        if (! $customer) {
+            return;
+        }
+
+        Address::firstOrCreate(
+            [
+                'user_id' => $customer->id,
+                'label' => 'Home',
+            ],
+            [
+                'address' => '123 Demo Street',
+                'city' => 'London',
+                'phone' => '+441234567890',
+            ]
+        );
     }
 }

@@ -33,9 +33,7 @@
                                         <td class="px-4 py-3">#{{ $order->id }}</td>
                                         <td class="px-4 py-3">{{ $order->created_at->format('M j, Y') }}</td>
                                         <td class="px-4 py-3">
-                                            <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">
-                                                {{ ucfirst(str_replace('_', ' ', $order->status->value)) }}
-                                            </span>
+                                            <x-order-status-badge :status="$order->status" />
                                         </td>
                                         <td class="px-4 py-3">&pound;{{ number_format($order->total, 2) }}</td>
                                         <td class="px-4 py-3">

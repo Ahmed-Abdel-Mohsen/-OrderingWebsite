@@ -38,7 +38,7 @@
                             <x-nav-link :href="route('admin.dashboard')">{{ __('Dashboard') }}</x-nav-link>
                             <x-nav-link :href="route('admin.categories.index')" :active="request()->routeIs('admin.categories.*')">{{ __('Categories') }}</x-nav-link>
                             <x-nav-link :href="route('admin.products.index')" :active="request()->routeIs('admin.products.*')">{{ __('Products') }}</x-nav-link>
-                            <x-nav-link href="#">{{ __('Orders') }}</x-nav-link>
+                            <x-nav-link :href="route('admin.orders.index')" :active="request()->routeIs('admin.orders.*')">{{ __('Orders') }}</x-nav-link>
                             <x-nav-link href="#">{{ __('Users') }}</x-nav-link>
                             <x-nav-link href="#">{{ __('Settings') }}</x-nav-link>
                         @endrole
@@ -48,7 +48,8 @@
                         @endrole
 
                         @role('delivery')
-                            <x-nav-link :href="route('delivery.dashboard')">{{ __('Delivery Panel') }}</x-nav-link>
+                            <x-nav-link :href="route('delivery.dashboard')" :active="request()->routeIs('delivery.dashboard')">{{ __('Delivery Panel') }}</x-nav-link>
+                            <x-nav-link :href="route('delivery.history')" :active="request()->routeIs('delivery.history')">{{ __('History') }}</x-nav-link>
                         @endrole
                     @endauth
                 </div>
@@ -123,7 +124,7 @@
                     <x-responsive-nav-link :href="route('admin.dashboard')">{{ __('Dashboard') }}</x-responsive-nav-link>
                     <x-responsive-nav-link :href="route('admin.categories.index')">{{ __('Categories') }}</x-responsive-nav-link>
                     <x-responsive-nav-link :href="route('admin.products.index')">{{ __('Products') }}</x-responsive-nav-link>
-                    <x-responsive-nav-link href="#">{{ __('Orders') }}</x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('admin.orders.index')">{{ __('Orders') }}</x-responsive-nav-link>
                     <x-responsive-nav-link href="#">{{ __('Users') }}</x-responsive-nav-link>
                     <x-responsive-nav-link href="#">{{ __('Settings') }}</x-responsive-nav-link>
                 @endrole
@@ -134,6 +135,7 @@
 
                 @role('delivery')
                     <x-responsive-nav-link :href="route('delivery.dashboard')">{{ __('Delivery Panel') }}</x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('delivery.history')">{{ __('History') }}</x-responsive-nav-link>
                 @endrole
             @endauth
         </div>
